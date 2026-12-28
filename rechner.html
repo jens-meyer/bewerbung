@@ -6,7 +6,7 @@
   <title>Potenzialrechner © Jens Meyer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -168,7 +168,11 @@ body{font-family:'Poppins','Inter',system-ui,sans-serif;background:var(--pg);col
 .send input[type=text],.send input[type=email],.send input[type=tel],.send textarea{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.6);color:#fff}
 .send :focus-visible{outline-color:#fff}
 .send .tw a,.send .tw{color:#333}
-@media(max-width:500px){.result-card{padding:28px 16px 90px}.header-inner .regen::after{background:rgba(14,40,33,.86)}.cta-block{padding:22px 18px}}
+/* Methodik und Copyright auf der hellen Fläche unten im Bild */
+.result-card>.fuss{position:absolute;left:34px;right:34px;bottom:14px;text-align:center}
+.fuss .disclaimer,.fuss .credit{margin:0;padding:0;border:0;color:#2b5347;font-weight:300;font-size:12px;line-height:1.5}.fuss .credit{margin-top:4px}
+.container{padding-bottom:22px}
+@media(max-width:500px){.result-card>.fuss{left:16px;right:16px}.result-card{padding:28px 16px 138px}.header-inner .regen::after{background:rgba(14,40,33,.86)}.cta-block{padding:22px 18px}}
 input,textarea,button{font-family:inherit}
 </style>
 </head>
@@ -537,13 +541,15 @@ input,textarea,button{font-family:inherit}
         <button type="submit">Absenden</button><span class="send-s" role="status"></span>
       </form>
     </div>
+    <div class="fuss">
+      <div class="disclaimer">
+        Methodik: Alle Werte basieren auf publizierten Benchmarks (Gallup, DAK, Kienbaum, DGFP).
+        Kalkulationen dienen der Orientierung, nicht der Bilanzierung.
+      </div>
+      <div class="credit">Potenzialrechner © Jens Meyer · 2025</div>
+    </div>
   </div>
 
-  <div class="disclaimer">
-    Methodik: Alle Werte basieren auf publizierten Benchmarks (Gallup, DAK, Kienbaum, DGFP).
-    Kalkulationen dienen der Orientierung, nicht der Bilanzierung.
-  </div>
-  <div class="credit">Potenzialrechner © Jens Meyer · 2025</div>
 
 </div>
 
@@ -877,7 +883,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&parent!==window)par
 (function(){
   const z=(a,b)=>a+Math.random()*(b-a), klein=innerWidth<=500;
   const io=window.IntersectionObserver&&new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('pause',!e.isIntersecting)));
-  [['.header-inner',klein?6:9,8,13,0],['.result-card',klein?16:24,klein?18:13,klein?28:21,klein?90:215]].forEach(([wo,anz,min,max,ende])=>{
+  [['.header-inner',klein?6:9,8,13,0],['.result-card',klein?16:24,klein?18:13,klein?28:21,klein?138:215]].forEach(([wo,anz,min,max,ende])=>{
     const r=document.createElement('div'); r.className='regen'; r.setAttribute('aria-hidden','true');
     for(let i=0;i<anz;i++){
       const t=Math.random(), d=max-(max-min)*t, e=document.createElement('span'); e.className='schein';   // t: Nähe, vorne größer und schneller
