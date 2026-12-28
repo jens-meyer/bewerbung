@@ -4,6 +4,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>Potenzialrechner © Jens Meyer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -82,6 +85,7 @@ input[type="number"]:focus,input[type="text"]:focus{outline:none;border-color:va
 
 
 .send{margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid rgba(255,255,255,.14);text-align:left}
+.send[hidden]{display:none}
 .send-h{font-size:17px;font-weight:600;margin-bottom:1rem}
 .send-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:500px){.send-g{grid-template-columns:1fr}}
@@ -112,6 +116,30 @@ input[type="number"]:focus,input[type="text"]:focus{outline:none;border-color:va
 .send button:hover:not(:disabled){background:#0058b0}
 .send button:disabled{opacity:.5;cursor:default}
 .send-s{margin-left:14px;font-size:14px}
+
+/* Helles Design: Kopf und Ergebnis in Apricot, Eingaben weiß, Schrift und Formen wie auf der Hauptseite */
+body{font-family:'Poppins','Inter',system-ui,sans-serif;background:var(--pg);color:#333}
+:root{--ink:#333;--sub:#6b6b6b;--line:#cfcfcf;--pg:#efefef;--sf:#fff;--t:#333;--m:#6b6b6b;--ac:#ff5d00;--it:#f3f3f3;--tr:#dcdcdc;--fd:#fff;--bd:#d6d6d6;--in:#fff}
+.header{padding-top:22px}
+.header-inner,.result-card{background:var(--sf);color:var(--t);border-radius:24px;box-shadow:none;border:var(--ob,0)}
+.header-badge{background:var(--it);border:0;color:var(--t);text-transform:none;letter-spacing:0;font-size:12.5px}
+.header-gallup,.header-gallup2,.header-tagline{color:var(--m);font-style:normal}
+.header h1{color:var(--t);font-weight:500;letter-spacing:-.02em}.header h1 .hl{color:var(--ac);font-weight:500}
+.card{border-radius:24px;background:var(--in);border:var(--ib,0)}.card-title{font-weight:500}label.field-label{font-weight:500}
+.section-label{text-transform:none;letter-spacing:0;font-weight:500;color:#6b6b6b}
+.pill-group label{border:0;background:#ececec}.pill-group input[type=radio]:checked+label{background:#333}
+.result-title{color:var(--m);text-transform:none;letter-spacing:0;font-size:15px;font-weight:500}
+.result-total{color:var(--t);font-weight:500}
+.result-item{background:var(--it);border:0;border-radius:16px}.result-item-label{color:var(--m);opacity:1}.result-item-value{color:var(--t);font-weight:600}
+.result-item-bar-wrap{background:var(--tr)}.result-item-bar{background:var(--ac)}.result-item-pct{color:var(--m)}
+.cta-line1{color:var(--t)}.cta-year{color:var(--ac2,var(--ac));font-weight:600}
+.send{border-color:var(--tr)}.send label,.send-n{color:var(--m)}
+.send input[type=text],.send input[type=email],.send input[type=tel],.send textarea{background:var(--fd);border-color:var(--bd);color:#333}
+.send-h{font-weight:500}.send .tw-s{color:var(--t)}
+:root{--sf:#ffe9dc;--it:#fff;--tr:#ececec;--m:#6f5a4e;--bd:#ecc9b4;--gn:#166534}
+.cta-year{color:#333}.ir-value:not(.neutral){color:var(--gn)}.result-total,#ctaSum{color:#00963f;font-weight:600}
+.send{border-color:#f6d3bf}.send .tw-s a{color:var(--m)}
+input,textarea,button{font-family:inherit}
 </style>
 </head>
 <body>
@@ -467,7 +495,7 @@ input[type="number"]:focus,input[type="text"]:focus{outline:none;border-color:va
       <div class="cta-line1"><span id="ctaSum">216.854&nbsp;€</span> Einsparpotenzial.</div>
       <div class="cta-year">Jedes Jahr.</div>
       <form class="send" id="send" novalidate>
-        <div class="send-h">Brauchen Sie Hilfe bei der Umsetzung?</div>
+        <div class="send-h">Benötigen Sie Hilfe bei der Umsetzung?</div>
         <div class="send-g">
           <label>Name *<input type="text" name="name" required autocomplete="name"></label>
           <label>E-Mail *<input type="email" name="email" required autocomplete="email"></label>
@@ -499,6 +527,9 @@ const numFmtIds = ['brutto','kundenInv'];
 const g = id => {
   const el = document.getElementById(id);
   if (!el) return 0;
+  // Prozentfelder: exakter Wert aus dem Zahlenfeld, der Regler rastet nur in Schritten
+  const n = id.endsWith('S') && document.getElementById(id.slice(0,-1)+'N');
+  if (n && n.value !== '') return Math.min(+n.max, Math.max(+n.min, parseFloat(n.value)));
   // Only strip thousand separators for designated text fields
   let raw = el.value;
   if (numFmtIds.includes(id)) {
@@ -520,6 +551,7 @@ function attachNumFmt(id) {
   if (!el) return;
   el.addEventListener('focus', () => {
     el.value = String(g(id) || '');
+    el.select();
   });
   el.addEventListener('blur', () => formatNumInput(id));
 }
@@ -758,6 +790,25 @@ document.querySelector('input[name="branche"]:checked').dispatchEvent(new Event(
   })();
 })();
 
+// Ansichtslink: alle Eingaben stehen hinter dem # der Adresse (keine Kontaktdaten); beim Öffnen wird der Rechner damit gefüllt
+const FELDER=['ma','brutto','fakt','leistS','fehl','fehlmS','uestd','uredS','fluktS','neuKostS','komp','hpIstS','hpZielS','hrMa','hrAutoS','kundenInv'], WAHL=['branche','uzusch','recrut','kzuf'];
+function ansichtLink(){
+  const p=new URLSearchParams();
+  FELDER.forEach(i=>p.set(i,g(i)));
+  WAHL.forEach(n=>{const r=document.querySelector(`input[name="${n}"]:checked`);if(r)p.set(n,r.id)});
+  return location.origin+location.pathname+'#'+p;
+}
+(function(){
+  const p=new URLSearchParams(location.hash.slice(1)); if(!p.has('ma'))return;
+  WAHL.forEach(n=>{const r=p.get(n)&&document.getElementById(p.get(n));if(r&&r.name===n){r.checked=true;r.dispatchEvent(new Event('change'))}});
+  FELDER.forEach(i=>{const x=parseFloat(p.get(i)),e=document.getElementById(i);if(isNaN(x)||(i==='kundenInv'&&!x))return;
+    if(i.endsWith('S')){const n=i.slice(0,-1)+'N';document.getElementById(n).value=x;syncP(n,i)}
+    else{e.value=numFmtIds.includes(i)?fmtNum(x):x;syncN(i,i+'S')}});
+  calc();
+  document.getElementById('send').hidden=true;            // Ansicht einer Einsendung: kein Formular
+  document.querySelector('.header-tagline').textContent='Ansicht einer Einsendung';
+})();
+
 // Ergebnis senden (Web3Forms, gleicher Zugang wie das Kontaktformular der Seite)
 (function(){
   const f=document.getElementById('send'), st=f.querySelector('.send-s'), bt=f.querySelector('button');
@@ -769,17 +820,21 @@ document.querySelector('input[name="branche"]:checked').dispatchEvent(new Event(
     if(!f.checkValidity()){f.reportValidity();return}
     if(f.botcheck.checked)return;
     const v=n=>f.elements[n].value.trim();
-    const data={access_key:'94d7cded-094a-4531-b91d-ae2af36a3d15',subject:'Potenzialrechner: '+T('totalVal')+(f.rueckruf.checked?' (Rückruf erbeten)':''),from_name:v('name'),name:v('name'),email:v('email'),telefon:v('telefon')||'nicht angegeben',rueckruf:f.rueckruf.checked?T('tw-st'):'nein',nachricht:v('nachricht')||'(leer)',
-      'Einsparpotenzial p.a.':T('totalVal'),
-      'Mitarbeiter':g('ma'),'Jahresbrutto je Mitarbeiter':fmt(g('brutto')),'Gesamtkostenfaktor':g('fakt'),'Branche':R('branche'),'Personalkosten p.a.':T('stammVal'),
-      'Leistung':g('leistS')+' % → '+T('leistVal'),
-      'Fehltage':g('fehl')+', davon '+g('fehlmS')+' % motivationsbedingt → '+T('fehlVal'),
-      'Überstunden':g('uestd')+' h, davon '+g('uredS')+' % vermeidbar, Zuschlag: '+R('uzusch')+' → '+T('uestdVal'),
-      'Fluktuation':g('fluktS')+' %, Neubesetzung '+g('neuKostS')+' %, Recruiting: '+R('recrut')+' → '+T('fluktVal'),
-      'Kompensierbare Stellen':g('komp')+' → '+T('kompVal'),
-      'High-Performer':g('hpIstS')+' % → Ziel '+g('hpZielS')+' % → '+T('hpVal'),
-      'HR und Buchhaltung':g('hrMa')+' MA, '+g('hrAutoS')+' % automatisiert → '+T('hrVal'),
-      'Kundenzufriedenheit':R('kzuf'),'Wert Schlüsselkunde':g('kundenInv')?fmt(g('kundenInv')):'keine Angabe'};
+    const zeilen=[
+      ['Mitarbeiter',g('ma')+' ('+R('branche')+')'],
+      ['Personalkosten p.a.',T('stammVal')+' ('+fmt(g('brutto'))+' brutto je Mitarbeiter, Faktor '+String(g('fakt')).replace('.',',')+')'],
+      ['Leistung '+g('leistS')+' %',T('leistVal')],
+      ['Fehltage '+g('fehl')+', davon '+g('fehlmS')+' % motivationsbedingt',T('fehlVal')],
+      ['Überstunden '+g('uestd')+' h, davon '+g('uredS')+' % vermeidbar, Zuschlag: '+R('uzusch'),T('uestdVal')],
+      ['Fluktuation '+g('fluktS')+' %, Neubesetzung '+g('neuKostS')+' %, Recruiting: '+R('recrut'),T('fluktVal')],
+      ['Kompensierbare Stellen '+g('komp'),T('kompVal')],
+      ['High-Performer '+g('hpIstS')+' %, Ziel '+g('hpZielS')+' %',T('hpVal')],
+      ['HR und Buchhaltung '+g('hrMa')+' MA, '+g('hrAutoS')+' % automatisiert',T('hrVal')],
+      ['Kundenzufriedenheit',R('kzuf')],
+      ['Wert Schlüsselkunde',g('kundenInv')?fmt(g('kundenInv')):'keine Angabe']];
+    const data={access_key:'94d7cded-094a-4531-b91d-ae2af36a3d15',subject:'Potenzialrechner: '+T('totalVal')+(f.rueckruf.checked?' (Rückruf erbeten)':''),from_name:v('name'),name:v('name'),email:v('email'),
+      telefon:v('telefon')||'nicht angegeben',rueckruf:f.rueckruf.checked?T('tw-st'):'nein',nachricht:v('nachricht')||'(leer)',
+      einsparpotenzial:T('totalVal')+' pro Jahr',rechner:ansichtLink(),details:zeilen.map(z=>'• '+z[0]+': '+z[1]).join('\n')};
     busy=true; bt.disabled=true; st.textContent='Wird gesendet …';
     fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
       .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok||j.success===false)throw 0}))
