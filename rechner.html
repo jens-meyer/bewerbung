@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Potenzialrechner © Jens Meyer</title>
+  <style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1d1d1f;--sub:#6e6e73;--line:#1d1d1f;--green:#fbbf24;--radius:20px;--radius-sm:10px}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;background:#ececec;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+.header{background:transparent;color:#f5f4ef;text-align:left;max-width:720px;margin:0 auto;padding:0 22px;position:relative}
+.header::before{display:none}
+.header-inner{position:relative;z-index:1;background:#1a1a18;color:#f5f4ef;border-radius:0 0 16px 16px;padding:32px 30px 34px;overflow:hidden}
+.header-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(217,119,6,.22);border:.5px solid rgba(217,119,6,.45);border-radius:99px;padding:.25rem 1rem;font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:#fbbf24;margin-bottom:18px}
+.header-gallup{font-size:12px;color:rgba(245,244,239,.5);font-style:italic;margin-bottom:.2rem}
+.header-gallup2{font-size:12px;color:rgba(245,244,239,.5);font-style:italic;margin-bottom:1.4rem}
+.header h1{font-size:clamp(30px,5.5vw,48px);font-weight:600;line-height:1.08;letter-spacing:-.025em;color:#f5f4ef;margin-bottom:14px;text-align:left}
+.header h1 .hl{color:#fbbf24;font-weight:600}
+.header-tagline{font-size:15px;color:rgba(245,244,239,.6)}
+.container{max-width:720px;margin:0 auto;padding:0 22px 70px}
+.section-label{display:flex;align-items:center;gap:.7rem;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#3a3a3c;margin:44px 0 14px;padding-left:30px}
+.section-label::after{content:'';flex:1;height:1px;background:#d2d2d7}
+.card{background:#fff;border:none;border-radius:var(--radius);box-shadow:none;padding:28px 30px;margin-bottom:16px}
+.card-title{font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.2;color:var(--ink);margin-bottom:.4rem}
+.card-desc{font-size:14px;font-weight:400;color:var(--sub);line-height:1.55;margin-bottom:1.1rem}
+.card-desc p{margin-bottom:.1rem}
+.card-desc p.dim{color:#a1a1a6}
+.field{margin-bottom:22px}
+.field:last-child{margin-bottom:0}
+label.field-label{display:block;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.hint{font-size:13px;font-weight:400;color:var(--sub);margin-top:.4rem}
+input[type="number"],input[type="text"]{padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:15px;font-weight:500;color:var(--ink);background:#fff;-moz-appearance:textfield;appearance:textfield}
+input[type="number"]::-webkit-inner-spin-button{display:none}
+input[type="number"]:focus,input[type="text"]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(251,191,36,.3)}
+.slider-wrap{display:flex;align-items:center;gap:18px;margin-top:.2rem}
+.slider-wrap input[type="range"]{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:99px;background:#d2d2d7;outline:none;cursor:pointer;border:none;padding:0}
+.slider-wrap input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--line);cursor:pointer}
+.slider-wrap input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--line);cursor:pointer}
+.pct-field{width:80px !important;text-align:center}
+.pct-suffix{margin-left:-.55rem;font-weight:400;font-size:15px;color:var(--sub)}
+.pill-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:.35rem}
+.pill-group input[type="radio"]{display:none}
+.pill-group label{padding:8px 16px;border:1px solid var(--line);border-radius:99px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer;background:#fff}
+.pill-group input[type="radio"]:checked+label{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
+.pill-group label:hover{border-color:var(--green)}
+.inline-result{background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:16px 2px 0;margin-top:20px;display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:8px}
+.ir-label{color:var(--sub)}
+.ir-value{font-weight:600;font-size:17px;color:#15803d;white-space:nowrap}
+.ir-value.neutral{color:var(--ink)}
+.risk-box{border-radius:var(--radius-sm);padding:12px 16px;margin-top:14px;min-height:84px;font-size:13px;line-height:1.55;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.risk-box.risk-green{background:rgba(21,128,61,.09);border:1px solid rgba(21,128,61,.4);color:#166534}.risk-box.risk-yellow{background:rgba(202,138,4,.10);border:1px solid rgba(202,138,4,.45);color:#854d0e}.risk-box.risk-amber{background:rgba(217,119,6,.11);border:1px solid rgba(217,119,6,.45);color:#b45309}.risk-box.risk-red{background:rgba(185,28,28,.10);border:1px solid rgba(185,28,28,.45);color:#991b1b}
+.risk-box strong{display:block;margin-bottom:.2rem;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.result-card{background:#1a1a18;color:#f5f4ef;border-radius:16px;padding:2rem;margin-top:2rem;box-shadow:0 1px 4px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);text-align:left}
+.result-title{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fbbf24;margin-bottom:.4rem}
+.result-total{font-size:clamp(2.2rem,7vw,3rem);font-weight:700;letter-spacing:-.03em;line-height:1;margin-bottom:.85rem;color:#f5f4ef}
+.result-disclaimer{font-size:12px;color:#86868b;line-height:1.5;margin-bottom:1.6rem}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.75rem;text-align:left}
+@media(max-width:500px){.result-grid{grid-template-columns:1fr}}
+.result-item{background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.1);border-radius:10px;padding:.9rem}
+.result-item-label{font-size:.72rem;opacity:.55;margin-bottom:.2rem}
+.result-item-value{font-size:1.05rem;font-weight:700;color:#f5f4ef}
+.result-item-bar-wrap{height:3px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:.5rem;overflow:hidden}
+.result-item-bar{height:100%;border-radius:99px;background:#fbbf24}
+.result-item-pct{text-align:right;font-size:11px;color:#fbbf24;font-weight:500;margin-top:3px}
+.result-item.risk{background:rgba(217,119,6,.15);border:.5px solid rgba(217,119,6,.35)}
+.result-item.risk .result-item-label{color:rgba(245,244,239,.6)}
+.result-item.risk .result-item-value{color:#fbbf24;font-size:.82rem;font-style:italic;line-height:1.4;font-weight:400}
+.cta-block{text-align:center}
+.cta-intro{font-size:14px;color:#a1a1a6;margin-bottom:1rem}
+.kdots span{animation:pulse 1s infinite;font-size:.81rem;letter-spacing:2px}
+@keyframes pulse{0%,100%{opacity:.2}50%{opacity:1}}
+.kdots span:nth-child(2){animation-delay:.2s}
+.kdots span:nth-child(3){animation-delay:.4s}
+.cta-line1{font-size:15px;font-weight:500;color:#fff}
+.cta-year{font-size:15px;font-weight:600;color:#fbbf24;margin-bottom:1rem}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta-btn{display:inline-flex;align-items:center;gap:6px;background:#0071e3;color:#fff;border:none;border-radius:8px;padding:.7rem 1.4rem;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s,transform .1s}
+.cta-btn:hover{background:#0058b0;transform:translateY(-1px)}
+.disclaimer{background:transparent;border:none;border-top:1px solid #d2d2d7;border-radius:0;padding:24px 2px 0;font-size:12px;color:var(--sub);line-height:1.6;margin-top:18px}
+.credit{text-align:center;font-size:12px;color:#a1a1a6;margin-top:1.6rem}
+
+
+.send{margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid rgba(255,255,255,.14);text-align:left}
+.send[hidden]{display:none}
+.send-h{font-size:17px;font-weight:600;margin-bottom:1rem}
+.send-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.send-g{grid-template-columns:1fr}}
+.send label{display:block;font-size:13px;color:#c9c8c3;margin-bottom:12px}
+.send input[type=text],.send input[type=email],.send textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:#2a2a27;color:#fff;font:inherit;font-size:16px}
+.send textarea{resize:vertical}
+.send :focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+.send-n{font-size:12px;color:#a1a1a6;line-height:1.5;margin-bottom:1rem}
+.send button{padding:11px 26px;border:0;border-radius:99px;background:#fbbf24;color:#1d1d1f;font:inherit;font-weight:600;cursor:pointer}
+.send button:disabled{opacity:.5;cursor:default}
+.send-s{margin-left:14px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-badge">⚡ Potenzialrechner © Jens Meyer</div>
+    <div class="header-gallup">Gallup beziffert den volkswirtschaftlichen Schaden durch innere Kündigung</div>
+    <div class="header-gallup2">auf 118–151 Mrd. € jährlich.</div>
+    <h1>Welches Einsparpotenzial<br>hat <span class="hl">Ihr</span> Unternehmen?</h1>
+    <div class="header-tagline">9 Fragen. &nbsp; 3 Minuten. &nbsp; Eine Zahl.</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ─── STAMMDATEN ─── -->
+  <div class="section-label">Grundlage</div>
+  <div class="card">
+    <div class="card-title">Stammdaten Ihres Unternehmens</div>
+    <div class="card-desc">Berechnungsgrundlage – alle Hebelwerte skalieren darauf.</div>
+
+    <div class="field">
+      <label class="field-label">Anzahl Mitarbeiter</label>
+      <div class="slider-wrap">
+        <input type="range" id="maS" min="5" max="500" value="50" step="5" oninput="syncN(&#39;maS&#39;,&#39;ma&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 5.05051%, rgb(232, 229, 223) 5.05051%);">
+        <input type="number" id="ma" value="50" min="1" max="9999" oninput="syncN(&#39;ma&#39;,&#39;maS&#39;)" style="max-width:80px">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Jahresbruttogehalt je Mitarbeiter (€)</label>
+      <div class="slider-wrap">
+        <input type="range" id="bruttoS" min="20000" max="120000" value="45000" step="1000" oninput="syncN(&#39;bruttoS&#39;,&#39;brutto&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 20%, rgb(232, 229, 223) 20%);">
+        <input type="text" id="brutto" value="45.000" inputmode="numeric" oninput="syncN(&#39;brutto&#39;,&#39;bruttoS&#39;)" style="max-width:108px">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Gesamtkostenfaktor <span style="font-weight:400;color:var(--muted)">(SV, 13. Gehalt, Zusatzleistungen)</span></label>
+      <div class="slider-wrap">
+        <input type="range" id="faktS" min="1.2" max="1.6" value="1.35" step="0.05" oninput="syncN(&#39;faktS&#39;,&#39;fakt&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 37.5%, rgb(232, 229, 223) 37.5%);">
+        <input type="number" id="fakt" value="1.35" min="1.0" max="2.0" step="0.05" oninput="syncN(&#39;fakt&#39;,&#39;faktS&#39;)" style="max-width:80px">
+      </div>
+      <div class="hint">Typisch 1,30–1,45 · inkl. SV-Anteil (~21 %), Sonderzahlungen &amp; betriebliche Zusatzkosten</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Branche <span style="font-weight:400;color:var(--muted)">(beeinflusst Fluktuation &amp; Einsparhebel)</span></label>
+      <div class="pill-group">
+        <input type="radio" name="branche" id="b0" value="1.0|12" checked=""><label for="b0">Allgemein</label>
+        <input type="radio" name="branche" id="b1" value="1.15|18"><label for="b1">Handel / Logistik</label>
+        <input type="radio" name="branche" id="b2" value="1.2|15"><label for="b2">Dienstleistung</label>
+        <input type="radio" name="branche" id="b3" value="0.9|8"><label for="b3">Produktion</label>
+        <input type="radio" name="branche" id="b4" value="1.25|20"><label for="b4">IT / Tech</label>
+        <input type="radio" name="branche" id="b5" value="1.1|25"><label for="b5">Gesundheit / Soziales</label>
+      </div>
+      <div class="hint" id="brancheHint">Multiplikator: 1,2× – typische Fluktuation: ~15 %</div>
+    </div>
+
+    <div class="inline-result" id="stammPreview" style="display: flex;">
+      <span class="ir-label">Gesamte Jahrespersonalkosten</span>
+      <span class="ir-value neutral" id="stammVal">1.620.000&nbsp;€</span>
+    </div>
+  </div>
+
+  <!-- ─── LEISTUNG ─── -->
+  <div class="section-label">Schritt 1 · Das Kernproblem</div>
+  <div class="card">
+    <div class="card-title">Durchschnittliche Leistungsbereitschaft</div>
+    <div class="field">
+      <label class="field-label">Aktuell abgerufene Leistung: Quantitativ. Fehlerquote. Termintreue.</label>
+      <div class="slider-wrap">
+        <input type="range" id="leistS" min="50" max="90" value="75" step="5" oninput="syncP(&#39;leistS&#39;,&#39;leistN&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 62.5%, rgb(232, 229, 223) 62.5%);">
+        <input type="number" id="leistN" class="pct-field" value="75" min="50" max="90" oninput="syncP(&#39;leistN&#39;,&#39;leistS&#39;)">
+      </div>
+      <div class="hint">Basis: 90 % als realistisches Maximum – 100 % ist keine Planungsgröße.</div>
+    </div>
+    <div class="inline-result">
+      <span class="ir-label">Vermeidbare Kosten durch Leistungssteigerung</span>
+      <span class="ir-value" id="leistVal">87.480&nbsp;€</span>
+    </div>
+    <div class="hint" style="margin-top:0.5rem;">Studien belegen: KMU bezahlen 15–25 % für Potenzial, das nie abgerufen wird.<br>(Gallup, DAK, Kienbaum, DGFP)</div>
+  </div>
+
+  <!-- ─── FEHLZEITEN ─── -->
+  <div class="section-label">Schritt 2 · Motivationsbedingte Fehlzeiten</div>
+  <div class="card">
+    <div class="card-title">Krank oder Lustlos?</div>
+    <div class="card-desc">
+      <p>DE-Schnitt: 19,4 Fehltage/Jahr (DAK 2024).</p>
+      <p>Studien belegen: 40–60 % sind motivationsbedingt.</p>
+    </div>
+    <div class="field">
+      <label class="field-label">Ø Fehltage pro Mitarbeiter und Jahr</label>
+      <div class="slider-wrap">
+        <input type="range" id="fehlS" min="1" max="35" value="19" step="1" oninput="syncN(&#39;fehlS&#39;,&#39;fehl&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 11.7647%, rgb(232, 229, 223) 11.7647%);">
+        <input type="number" id="fehl" value="19" min="0" max="100" oninput="syncN(&#39;fehl&#39;,&#39;fehlS&#39;)" style="max-width:80px">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Davon motivationsbedingt</label>
+      <div class="slider-wrap">
+        <input type="range" id="fehlmS" min="20" max="70" value="40" step="5" oninput="syncP(&#39;fehlmS&#39;,&#39;fehlmN&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 60%, rgb(232, 229, 223) 60%);">
+        <input type="number" id="fehlmN" class="pct-field" value="40" min="20" max="70" oninput="syncP(&#39;fehlmN&#39;,&#39;fehlmS&#39;)">
+      </div>
+    </div>
+    <div class="inline-result">
+      <span class="ir-label">Vermeidbare Kosten durch besseres Betriebsklima &amp;<br>Mitarbeiter-Commitment</span>
+      <span class="ir-value" id="fehlVal">11.045&nbsp;€</span>
+    </div>
+  </div>
+
+  <!-- ─── ÜBERSTUNDEN ─── -->
+  <div class="section-label">Schritt 3 · Überstunden</div>
+  <div class="card">
+    <div class="card-title">Vermeidbare Überstunden</div>
+    <div class="card-desc">
+      <p>Überstunden entstehen selten durch Workload – das wäre ein Strukturproblem.</p>
+      <p>Oft sind es Organisation, geringe Motivation oder Ausfälle durch Fehlzeiten.</p>
+    </div>
+    <div class="field">
+      <label class="field-label">Ø bezahlte Überstunden pro Mitarbeiter und Jahr</label>
+      <div class="slider-wrap">
+        <input type="range" id="uestdS" min="0" max="200" value="40" step="5" oninput="syncN(&#39;uestdS&#39;,&#39;uestd&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 10%, rgb(232, 229, 223) 10%);">
+        <input type="number" id="uestd" value="40" min="0" oninput="syncN(&#39;uestd&#39;,&#39;uestdS&#39;)" style="max-width:80px">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Davon vermeidbar</label>
+      <div class="slider-wrap">
+        <input type="range" id="uredS" min="30" max="80" value="60" step="5" oninput="syncP(&#39;uredS&#39;,&#39;uredN&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 100%, rgb(232, 229, 223) 100%);">
+        <input type="number" id="uredN" class="pct-field" value="60" min="30" max="80" oninput="syncP(&#39;uredN&#39;,&#39;uredS&#39;)">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Überstundenzuschlag</label>
+      <div class="pill-group">
+        <input type="radio" name="uzusch" id="uz0" value="1.0"><label for="uz0">Kein Zuschlag</label>
+        <input type="radio" name="uzusch" id="uz25" value="1.25"><label for="uz25">+25 %</label>
+        <input type="radio" name="uzusch" id="uz50" value="1.5"><label for="uz50">+50 %</label>
+      </div>
+    </div>
+    <div class="inline-result">
+      <span class="ir-label">Vermeidbare Kosten durch Produktivitätssteigerung</span>
+      <span class="ir-value" id="uestdVal">17.673&nbsp;€</span>
+    </div>
+  </div>
+
+  <!-- ─── FLUKTUATION ─── -->
+  <div class="section-label">Schritt 4 · Fluktuation</div>
+  <div class="card">
+    <div class="card-title">Fluktuation &amp; ihre Kosten</div>
+    <div class="card-desc">
+      <p>Jede Neubesetzung kostet zwischen 50 % und 200 % des Jahresgehalts.</p>
+      <p>(Kienbaum 2023)</p>
+    </div>
+    <div class="field">
+      <label class="field-label">Jährliche Fluktuationsrate</label>
+      <div class="slider-wrap">
+        <input type="range" id="fluktS" min="1" max="25" value="12" step="1" oninput="syncP(&#39;fluktS&#39;,&#39;fluktN&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 2.5641%, rgb(232, 229, 223) 2.5641%);">
+        <input type="number" id="fluktN" class="pct-field" value="12" min="1" max="25" oninput="syncP(&#39;fluktN&#39;,&#39;fluktS&#39;)">
+      </div>
+      <div class="hint" id="fluktHint">Ihrer Branche (Dienstleistung): typisch ~15 %</div>
+    </div>
+    <div class="field">
+      <label class="field-label">Kosten je Neubesetzung (% des Jahresgehalts)</label>
+      <div class="slider-wrap">
+        <input type="range" id="neuKostS" min="50" max="200" value="75" step="25" oninput="syncP(&#39;neuKostS&#39;,&#39;neuKostN&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 0%, rgb(232, 229, 223) 0%);">
+        <input type="number" id="neuKostN" class="pct-field" value="75" min="50" max="200" oninput="syncP(&#39;neuKostN&#39;,&#39;neuKostS&#39;)">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Recruiting-Typ</label>
+      <div class="pill-group">
+        <input type="radio" name="recrut" id="ri" value="0.8" checked=""><label for="ri">Intern</label>
+        <input type="radio" name="recrut" id="ra" value="1.0"><label for="ra">Extern / Agentur</label>
+        <input type="radio" name="recrut" id="rh" value="1.3"><label for="rh">Headhunter</label>
+      </div>
+    </div>
+    <div class="inline-result">
+      <span class="ir-label">Vermeidbare Kosten durch Halbierung der Fluktuation</span>
+      <span class="ir-value" id="fluktVal">7.776&nbsp;€</span>
+    </div>
+  </div>
+
+  <!-- ─── KOMPENSIERBARE STELLEN ─── -->
+  <div class="section-label">Schritt 5 · Struktur-Effizienz</div>
+  <div class="card">
+    <div class="card-title">Kompensierbare Stellen bei genereller Leistungssteigerung</div>
+    <div class="card-desc">
+      <p>Wie viele Vollzeit-Stellen / Freelancer ließen sich einsparen?</p>
+      <p class="dim" style="font-size:12px">Keine Kündigung – Einsparung durch Nicht-Nachbesetzung &amp; auslaufende Verträge</p>
+    </div>
+    <div class="field">
+      <label class="field-label">Kompensierbare Stellen / Freelancer</label>
+      <div class="slider-wrap">
+        <input type="range" id="kompS" min="0" max="20" value="2" step="1" oninput="syncN(&#39;kompS&#39;,&#39;komp&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 5%, rgb(232, 229, 223) 5%);">
+        <input type="number" id="komp" value="2" min="0" oninput="syncN(&#39;komp&#39;,&#39;kompS&#39;)" style="max-width:80px">
+      </div>
+    </div>
+    <div class="inline-result">
+      <span class="ir-label">Vermeidbare Kosten (über 2 Jahre verteilt)</span>
+      <span class="ir-value" id="kompVal">27.000&nbsp;€</span>
+    </div>
+  </div>
+
+  <!-- ─── HIGH PERFORMER ─── -->
+  <div class="section-label">Schritt 6 · Performancedichte</div>
+  <div class="card">
+    <div class="card-title">High-Performer-Dichte</div>
+    <div class="card-desc">
+      <p>McKinsey: High-Performer erbringen 2–4× den Output eines Durchschnittsmitarbeiters.</p>
+    </div>
+    <div class="field">
+      <label class="field-label">Derzeitiger Anteil High-Performer</label>
+      <div class="slider-wrap">
+        <input type="range" id="hpIstS" min="0" max="40" value="10" step="5" oninput="syncP(&#39;hpIstS&#39;,&#39;hpIstN&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 12.5%, rgb(232, 229, 223) 12.5%);">
+        <input type="number" id="hpIstN" class="pct-field" value="10" min="0" max="40" oninput="syncP(&#39;hpIstN&#39;,&#39;hpIstS&#39;)">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Ziel</label>
+      <div class="slider-wrap">
+        <input type="range" id="hpZielS" min="10" max="80" value="25" step="5" oninput="syncP(&#39;hpZielS&#39;,&#39;hpZielN&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 0%, rgb(232, 229, 223) 0%);">
+        <input type="number" id="hpZielN" class="pct-field" value="25" min="10" max="80" oninput="syncP(&#39;hpZielN&#39;,&#39;hpZielS&#39;)">
+      </div>
+      <div class="hint">Realistisches Maximum: 80 %</div>
+    </div>
+    <div class="inline-result">
+      <span class="ir-label">Mehrwert durch gesteigerte Leistungsdichte</span>
+      <span class="ir-value" id="hpVal">14.580&nbsp;€</span>
+    </div>
+  </div>
+
+  <!-- ─── HR AUTOMATISIERUNG ─── -->
+  <div class="section-label">Schritt 7 · Automatisierung</div>
+  <div class="card">
+    <div class="card-title">Automatisierung HR &amp; Buchhaltung</div>
+    <div class="card-desc">
+      <p>HR und Buchhaltung sind selten Mischrollen –</p>
+      <p>bei vollständiger Systemablösung sind bis zu 95 % der Personalkosten einsparbar.</p>
+    </div>
+    <div class="field">
+      <label class="field-label">Anzahl HR- / Buchhaltungs-Mitarbeiter</label>
+      <div class="slider-wrap">
+        <input type="range" id="hrMaS" min="0" max="30" value="2" step="1" oninput="syncN(&#39;hrMaS&#39;,&#39;hrMa&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 3.33333%, rgb(232, 229, 223) 3.33333%);">
+        <input type="number" id="hrMa" value="2" min="0" oninput="syncN(&#39;hrMa&#39;,&#39;hrMaS&#39;)" style="max-width:80px">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Gewünschter Automatisierungsgrad</label>
+      <div class="slider-wrap">
+        <input type="range" id="hrAutoS" min="0" max="95" value="60" step="5" oninput="syncP(&#39;hrAutoS&#39;,&#39;hrAutoN&#39;)" style="background: linear-gradient(to right, rgb(218, 119, 86) 100%, rgb(232, 229, 223) 100%);">
+        <input type="number" id="hrAutoN" class="pct-field" value="60" min="0" max="95" oninput="syncP(&#39;hrAutoN&#39;,&#39;hrAutoS&#39;)">
+      </div>
+      <div class="hint">40–60 % für Teilprozesse · Maximum: 95 % (vollständige Systemablösung)</div>
+    </div>
+    <div class="inline-result">
+      <span class="ir-label">Vermeidbare Kosten durch Automatisierung HR/Buchhaltung</span>
+      <span class="ir-value" id="hrVal">51.300&nbsp;€</span>
+    </div>
+    <div class="hint" style="margin-top:0.5rem;">*abhängig vom Nutzungsgrad eingesetzter Systeme und Doppelfunktionen.</div>
+    <div class="hint" style="margin-top:0.75rem;"><strong>Hinweis:</strong> Die Digitalisierung muss den Arbeitsplatz dauerhaft entbehrlich machen. Vor einer Kündigung sind Alternativbeschäftigung und zumutbare Qualifizierung zu prüfen.</div>
+  </div>
+
+  <!-- ─── KUNDENZUFRIEDENHEIT ─── -->
+  <div class="section-label">Schritt 8 · Kundenzufriedenheit &amp; Konsequenzen</div>
+  <div class="card">
+    <div class="card-title">Kundenzufriedenheit &amp; Kundenverlustrisiko</div>
+    <div class="card-desc">
+      <p>Unmotivierte Mitarbeiter können Kundenbeziehungen gefährden.</p>
+      <p class="dim">Häufigste Gründe: Terminverzug &amp; hohe Fehlerquote.</p>
+      <p class="dim">Zwischenmenschliche Differenzen können dann das Zünglein an der Waage sein.</p>
+    </div>
+    <div class="field">
+      <label class="field-label">Wie zufrieden sind Ihre Kunden heute?</label>
+      <div class="pill-group">
+        <input type="radio" name="kzuf" id="kz4" value="4"><label for="kz4">Sehr zufrieden</label>
+        <input type="radio" name="kzuf" id="kz3" value="3"><label for="kz3">Zufrieden</label>
+        <input type="radio" name="kzuf" id="kz2" value="2"><label for="kz2">Teilweise zufrieden</label>
+        <input type="radio" name="kzuf" id="kz1" value="1"><label for="kz1">Unzufrieden</label>
+      </div>
+    </div>
+
+    <div class="risk-box risk-yellow" id="risikoBox" style="display: none;"><strong>Moderates Verlustrisiko</strong>Kundenbindung beobachten, Personal sensibilisieren.</div>
+
+    <div class="field" style="margin-top:1rem;">
+      <label class="field-label">Was kostet Sie ein verlorener Schlüsselkunde?</label>
+      <div class="slider-wrap">
+        <input type="range" id="kundenInvS" min="0" max="500000" value="0" step="5000" oninput="syncN(&#39;kundenInvS&#39;,&#39;kundenInv&#39;);clearTimeout(window._kht);var _kh=document.getElementById(&#39;kundenHint&#39;);_kh.innerHTML=&#39;&lt;span class=\&#39;kdots\&#39;&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;/span&gt;&#39;;_kh.style.visibility=&#39;visible&#39;;window._kht=setTimeout(()=&gt;{var txt=&#39;Und jetzt?&#39;,i=0;_kh.innerHTML=&#39;&#39;;var t=setInterval(()=&gt;{_kh.innerHTML+=txt[i++];if(i&gt;=txt.length)clearInterval(t);},101);},1200);" style="background: linear-gradient(to right, rgb(218, 119, 86) 44%, rgb(232, 229, 223) 44%);">
+        <input type="text" id="kundenInv" value="" inputmode="numeric" oninput="syncN(&#39;kundenInv&#39;,&#39;kundenInvS&#39;);clearTimeout(window._kht);var _kh=document.getElementById(&#39;kundenHint&#39;);_kh.innerHTML=&#39;&lt;span class=\&#39;kdots\&#39;&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;/span&gt;&#39;;_kh.style.visibility=&#39;visible&#39;;window._kht=setTimeout(()=&gt;{var txt=&#39;Und jetzt?&#39;,i=0;_kh.innerHTML=&#39;&#39;;var t=setInterval(()=&gt;{_kh.innerHTML+=txt[i++];if(i&gt;=txt.length)clearInterval(t);},90);},1200);" style="max-width:110px">
+      </div>
+      <div class="hint" id="kundenHint" style="visibility: visible; margin-top: 0.6rem; min-height: 1.3rem; white-space: nowrap;">Und jetzt?</div>
+    </div>
+  </div>
+
+  <!-- ─── ERGEBNIS ─── -->
+  <div class="result-card">
+    <div class="result-title">Vermeidbare Kosten p.a.</div>
+    <div class="result-total" id="totalVal">216.854&nbsp;€</div>
+
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="result-item-label">Leistungslücke</div>
+        <div class="result-item-value" id="r-leist">87.480&nbsp;€</div>
+        <div class="result-item-bar-wrap"><div class="result-item-bar" id="rb-leist" style="width: 100%;"></div></div>
+        <div class="result-item-pct" id="rp-leist">40 %</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">High-Performer-Dichte (Struktur)</div>
+        <div class="result-item-value" id="r-hp">14.580&nbsp;€</div>
+        <div class="result-item-bar-wrap"><div class="result-item-bar" id="rb-hp" style="width: 17%;"></div></div>
+        <div class="result-item-pct" id="rp-hp">7 %</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">Fluktuation &amp; ihre Kosten</div>
+        <div class="result-item-value" id="r-flukt">7.776&nbsp;€</div>
+        <div class="result-item-bar-wrap"><div class="result-item-bar" id="rb-flukt" style="width: 9%;"></div></div>
+        <div class="result-item-pct" id="rp-flukt">4 %</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">Motivationsbedingte Fehlzeiten</div>
+        <div class="result-item-value" id="r-fehl">11.045&nbsp;€</div>
+        <div class="result-item-bar-wrap"><div class="result-item-bar" id="rb-fehl" style="width: 13%;"></div></div>
+        <div class="result-item-pct" id="rp-fehl">5 %</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">HR- &amp; Buchhaltungs-Automatisierung</div>
+        <div class="result-item-value" id="r-hr">51.300&nbsp;€</div>
+        <div class="result-item-bar-wrap"><div class="result-item-bar" id="rb-hr" style="width: 59%;"></div></div>
+        <div class="result-item-pct" id="rp-hr">24 %</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">Überstunden</div>
+        <div class="result-item-value" id="r-uestd">17.673&nbsp;€</div>
+        <div class="result-item-bar-wrap"><div class="result-item-bar" id="rb-uestd" style="width: 20%;"></div></div>
+        <div class="result-item-pct" id="rp-uestd">8 %</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">Komp. Stellen / Freelancer</div>
+        <div class="result-item-value" id="r-komp">27.000&nbsp;€</div>
+        <div class="result-item-bar-wrap"><div class="result-item-bar" id="rb-komp" style="width: 31%;"></div></div>
+        <div class="result-item-pct" id="rp-komp">12 %</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">Kundenverlust-Risiko</div>
+        <div class="result-item-value">Nicht quantifizierbar.<br>Aber unbezahlbar.</div>
+      </div>
+    </div>
+
+    <div class="cta-block">
+      <div class="cta-line1"><span id="ctaSum">216.854&nbsp;€</span> Einsparpotenzial.</div>
+      <div class="cta-year">Jedes Jahr.</div>
+      <form class="send" id="send" hidden novalidate>
+        <div class="send-h">Ergebnis an Jens Meyer senden</div>
+        <div class="send-g">
+          <label>Name *<input type="text" name="name" required autocomplete="name"></label>
+          <label>E-Mail *<input type="email" name="email" required autocomplete="email"></label>
+        </div>
+        <label>Nachricht<textarea name="nachricht" rows="3"></textarea></label>
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+        <p class="send-n">Übermittelt werden Ihre Kontaktdaten, Ihre Eingaben im Rechner und das Ergebnis, per E-Mail über den Dienst Web3Forms.</p>
+        <button type="submit">Absenden</button><span class="send-s" role="status"></span>
+      </form>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    Methodik: Alle Werte basieren auf publizierten Benchmarks (Gallup, DAK, Kienbaum, DGFP).
+    Kalkulationen dienen der Orientierung, nicht der Bilanzierung.
+  </div>
+  <div class="credit">Potenzialrechner © Jens Meyer · 2025</div>
+
+</div>
+
+<script>
+const fmt = n => new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const fmtP = n => n.toFixed(0) + ' %';
+const fmtNum = n => new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}).format(n);
+const numFmtIds = ['brutto','kundenInv'];
+const g = id => {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  // Only strip thousand separators for designated text fields
+  let raw = el.value;
+  if (numFmtIds.includes(id)) {
+    raw = raw.replace(/\./g,'').replace(',','.');
+  }
+  return parseFloat(raw) || 0;
+};
+const radio = name => parseFloat(document.querySelector(`input[name="${name}"]:checked`)?.value) || 0;
+
+// Format large number inputs with thousand separators
+function formatNumInput(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const val = g(id);
+  if (val > 0) el.value = fmtNum(val);
+}
+function attachNumFmt(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('focus', () => {
+    el.value = String(g(id) || '');
+  });
+  el.addEventListener('blur', () => formatNumInput(id));
+}
+
+function syncN(src, tgt) {
+  const s = document.getElementById(src), t = document.getElementById(tgt);
+  if (!s||!t) return;
+  const rawSrc = numFmtIds.includes(src) ? s.value.replace(/\./g,'').replace(',','.') : s.value.replace(',','.');
+  let v = parseFloat(rawSrc);
+  if (isNaN(v)) return;
+  if (t.min) v = Math.max(parseFloat(t.min), v);
+  if (t.max && parseFloat(t.max)>0) v = Math.min(parseFloat(t.max), v);
+  // Format large number fields, plain value for sliders and small fields
+  if (numFmtIds.includes(tgt) && t.type !== 'range') {
+    t.value = fmtNum(v);
+  } else if (numFmtIds.includes(src) && t.type === 'range') {
+    t.value = v;
+  } else {
+    t.value = v;
+  }
+  colorSlider(s.type==='range'?s:t.type==='range'?t:null);
+  calc();
+}
+
+function syncP(src, tgt) {
+  const s = document.getElementById(src), t = document.getElementById(tgt);
+  if (!s||!t) return;
+  let v = parseFloat(s.value);
+  if (isNaN(v)) return;
+  if (t.min!=='') v = Math.max(parseFloat(t.min), v);
+  if (t.max!=='') v = Math.min(parseFloat(t.max), v);
+  t.value = v;
+  colorSlider(s.type==='range'?s:t.type==='range'?t:null);
+  calc();
+}
+
+function colorSlider(s) {
+  if (!s||s.type!=='range') return;
+  const min=parseFloat(s.min)||0, max=parseFloat(s.max)||100, val=parseFloat(s.value);
+  const pct=((val-min)/(max-min))*100;
+  s.style.background=`linear-gradient(to right,#fbbf24 ${pct}%,#d2d2d7 ${pct}%)`;
+}
+
+const brancheLabels = {
+  '1.0|12':  'Multiplikator: 1,0× – typische Fluktuation: ~12 %',
+  '1.15|18': 'Multiplikator: 1,15× – typische Fluktuation: ~18 %',
+  '1.2|15':  'Multiplikator: 1,2× – typische Fluktuation: ~15 %',
+  '0.9|8':   'Multiplikator: 0,9× – typische Fluktuation: ~8 %',
+  '1.25|20': 'Multiplikator: 1,25× – typische Fluktuation: ~20 %',
+  '1.1|25':  'Multiplikator: 1,1× – typische Fluktuation: ~25 %',
+};
+const brancheNames = {
+  '1.0|12':'Allgemein','1.15|18':'Handel/Logistik','1.2|15':'Dienstleistung',
+  '0.9|8':'Produktion','1.25|20':'IT/Tech','1.1|25':'Gesundheit/Soziales'
+};
+
+document.querySelectorAll('input[name="branche"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('brancheHint').textContent = brancheLabels[r.value]||'';
+    const fl = parseFloat(r.value.split('|')[1]);
+    document.getElementById('fluktHint').textContent =
+      `Ihrer Branche (${brancheNames[r.value]}): typisch ~${fl} %`;
+    calc();
+  });
+});
+
+function brancheMulti() {
+  const v = document.querySelector('input[name="branche"]:checked')?.value||'1.0|12';
+  return parseFloat(v.split('|')[0]);
+}
+
+function calc() {
+  const ma      = g('ma');
+  const brutto  = g('brutto');
+  const fakt    = g('fakt') || 1.35;
+  const vollK   = brutto * fakt;
+  const tagK    = vollK / 220;
+  const stdK    = vollK / (220*8);
+  const multi   = brancheMulti();
+
+  // Stammdaten
+  if (ma>0 && brutto>0) {
+    document.getElementById('stammPreview').style.display='flex';
+    document.getElementById('stammVal').textContent = fmt(ma * vollK);
+  }
+
+  // 1. Leistung (Basis 90 %)
+  const leistPct = g('leistS')/100;
+  const luecke   = 0.90 - leistPct;
+  const eLeist   = Math.max(0, ma * vollK * luecke * 0.30 * multi);
+  document.getElementById('leistVal').textContent = fmt(eLeist);
+
+  // 2. Fehlzeiten
+  const fehlTage = g('fehl');
+  const fehlmPct = g('fehlmS')/100;
+  const eFehl    = ma * fehlTage * fehlmPct * 0.5 * tagK * multi;
+  document.getElementById('fehlVal').textContent = fmt(eFehl);
+
+  // 3. Überstunden
+  const uestd    = g('uestd');
+  const ured     = g('uredS')/100;
+  const uzusch   = radio('uzusch') || 1.0;
+  const eUestd   = ma * uestd * ured * stdK * uzusch * multi;
+  document.getElementById('uestdVal').textContent = fmt(eUestd);
+
+  // 4. Fluktuation
+  const fluktPct = g('fluktS')/100;
+  const neuKost  = g('neuKostS')/100;
+  const recFak   = radio('recrut') || 0.8;
+  const eFlukt   = ma * fluktPct * 0.5 * vollK * neuKost * recFak * multi;
+  document.getElementById('fluktVal').textContent = fmt(eFlukt);
+
+  // 5. Kompensierbare Stellen
+  const komp  = g('komp');
+  const eKomp = komp * brutto / 2;
+  document.getElementById('kompVal').textContent = fmt(eKomp);
+
+  // 6. High-Performer (Ziel nie kleiner als Ist)
+  let hpIstV  = g('hpIstS');
+  let hpZielV = g('hpZielS');
+  if (hpZielV < hpIstV) {
+    hpZielV = hpIstV;
+    const zs = document.getElementById('hpZielS');
+    const zn = document.getElementById('hpZielN');
+    if (zs) { zs.value = hpZielV; colorSlider(zs); }
+    if (zn) zn.value = hpZielV;
+  }
+  const hpIst  = hpIstV/100;
+  const hpZiel = hpZielV/100;
+  const hpDelta= Math.max(0, hpZiel - hpIst);
+  const eHP    = ma * hpDelta * vollK * 0.075 * multi;
+  document.getElementById('hpVal').textContent = fmt(eHP);
+
+  // 7. HR-Automatisierung (Basis: Personalkosten der HR-MA)
+  const hrMa   = g('hrMa');
+  const hrAuto = g('hrAutoS')/100;
+  const eHR    = hrMa * brutto * Math.min(hrAuto, 0.95);
+  document.getElementById('hrVal').textContent = fmt(eHR);
+
+  // Gesamt
+  const total = eLeist + eFehl + eUestd + eFlukt + eKomp + eHP + eHR;
+  document.getElementById('totalVal').textContent = total > 0 ? fmt(total) : '–';
+  const ctaSumEl = document.getElementById('ctaSum');
+  if (ctaSumEl) ctaSumEl.textContent = total > 0 ? fmt(total) : '–';
+
+  // Balken
+  const items = [
+    {id:'leist', v:eLeist},{id:'hp', v:eHP},{id:'flukt', v:eFlukt},
+    {id:'fehl', v:eFehl},{id:'hr', v:eHR},{id:'uestd', v:eUestd},{id:'komp', v:eKomp}
+  ];
+  const maxV = Math.max(...items.map(i=>i.v), 1);
+  const totalForPct = Math.max(total, 1);
+  items.forEach(({id,v}) => {
+    const el  = document.getElementById('r-'+id);
+    const bar = document.getElementById('rb-'+id);
+    const pct = document.getElementById('rp-'+id);
+    if (el)  el.textContent  = fmt(v);
+    if (bar) bar.style.width = Math.round((v/maxV)*100)+'%';
+    if (pct) pct.textContent = total > 0 ? Math.round((v/totalForPct)*100)+' %' : '';
+  });
+}
+
+// Kundenzufriedenheit Risikobox
+const kzufData = {
+  4: { cls:'risk-green',  label:'Geringes Verlustrisiko',          text:'Ihre Kunden sind zufrieden – Bindung aktiv pflegen, um dieses Niveau zu halten.' },
+  3: { cls:'risk-yellow', label:'Moderates Verlustrisiko',         text:'Kundenbindung beobachten, Personal sensibilisieren.' },
+  2: { cls:'risk-amber',  label:'Erhöhtes Verlustrisiko',          text:'Konkrete Verbesserungsmaßnahmen erarbeiten – bevor Kunden die Initiative übernehmen.' },
+  1: { cls:'risk-red',    label:'Individuelles/Situatives Verlustrisiko',        text:'Akuter Handlungsbedarf. Ein verlorener Schlüsselkunde bedeutet oft sofortigen Liquiditätsdruck.' },
+};
+
+function updateRisiko() {
+  const box = document.getElementById('risikoBox');
+  const val = parseInt(document.querySelector('input[name="kzuf"]:checked')?.value || 0);
+  if (!val) { box.style.display='none'; return; }
+  const d = kzufData[val];
+  box.className = 'risk-box ' + d.cls;
+  box.innerHTML = `<strong>${d.label}</strong>${d.text}`;
+  box.style.display = 'block';
+}
+
+document.querySelectorAll('input[name="kzuf"]').forEach(el => el.addEventListener('change', updateRisiko));
+
+// Init
+numFmtIds.forEach(id => attachNumFmt(id));
+document.querySelectorAll('input[type="range"]').forEach(s => {
+  s.addEventListener('input', () => colorSlider(s));
+  colorSlider(s);
+});
+document.querySelectorAll('input[type="radio"]').forEach(el => el.addEventListener('change', calc));
+document.querySelectorAll('input[type="number"]').forEach(el => {
+  el.addEventListener('input', calc);
+  el.addEventListener('change', calc);
+});
+calc();
+numFmtIds.forEach(id => formatNumInput(id));
+document.querySelectorAll('.pct-field').forEach(el => {
+  if (el.nextElementSibling && el.nextElementSibling.classList.contains('pct-suffix')) return;
+  const sp = document.createElement('span');
+  sp.className = 'pct-suffix';
+  sp.textContent = '%';
+  el.insertAdjacentElement('afterend', sp);
+});
+// Hinweise passend zur vorausgewählten Branche
+document.querySelector('input[name="branche"]:checked').dispatchEvent(new Event('change'));
+
+// Ergebnis senden (Web3Forms, gleicher Zugang wie das Kontaktformular der Seite)
+(function(){
+  const f=document.getElementById('send'), st=f.querySelector('.send-s'), bt=f.querySelector('button');
+  const T=id=>document.getElementById(id).textContent.replace(/\u00a0/g,' ').trim();
+  const R=n=>{const r=document.querySelector(`input[name="${n}"]:checked`);return r?document.querySelector(`label[for="${r.id}"]`).textContent:'keine Angabe'};
+  const zeig=e=>{if(!f.contains(e.target))f.hidden=false};       // erscheint nach der ersten Eingabe
+  document.addEventListener('input',zeig); document.addEventListener('change',zeig);
+  let busy=false;
+  f.addEventListener('submit',e=>{
+    e.preventDefault(); if(busy)return;
+    if(!f.checkValidity()){f.reportValidity();return}
+    if(f.botcheck.checked)return;
+    const v=n=>f.elements[n].value.trim();
+    const data={access_key:'94d7cded-094a-4531-b91d-ae2af36a3d15',subject:'Potenzialrechner: '+T('totalVal'),from_name:v('name'),name:v('name'),email:v('email'),nachricht:v('nachricht')||'(leer)',
+      'Einsparpotenzial p.a.':T('totalVal'),
+      'Mitarbeiter':g('ma'),'Jahresbrutto je Mitarbeiter':fmt(g('brutto')),'Gesamtkostenfaktor':g('fakt'),'Branche':R('branche'),'Personalkosten p.a.':T('stammVal'),
+      'Leistung':g('leistS')+' % → '+T('leistVal'),
+      'Fehltage':g('fehl')+', davon '+g('fehlmS')+' % motivationsbedingt → '+T('fehlVal'),
+      'Überstunden':g('uestd')+' h, davon '+g('uredS')+' % vermeidbar, Zuschlag: '+R('uzusch')+' → '+T('uestdVal'),
+      'Fluktuation':g('fluktS')+' %, Neubesetzung '+g('neuKostS')+' %, Recruiting: '+R('recrut')+' → '+T('fluktVal'),
+      'Kompensierbare Stellen':g('komp')+' → '+T('kompVal'),
+      'High-Performer':g('hpIstS')+' % → Ziel '+g('hpZielS')+' % → '+T('hpVal'),
+      'HR und Buchhaltung':g('hrMa')+' MA, '+g('hrAutoS')+' % automatisiert → '+T('hrVal'),
+      'Kundenzufriedenheit':R('kzuf'),'Wert Schlüsselkunde':g('kundenInv')?fmt(g('kundenInv')):'keine Angabe'};
+    busy=true; bt.disabled=true; st.textContent='Wird gesendet …';
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
+      .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok||j.success===false)throw 0}))
+      .then(()=>{st.textContent='Gesendet. Ich melde mich.'},()=>{st.textContent='Nicht gesendet. Bitte erneut versuchen.';bt.disabled=false})
+      .finally(()=>{busy=false});
+  });
+  f.addEventListener('input',()=>{if(!busy){bt.disabled=false;st.textContent=''}});
+})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&parent!==window)parent.postMessage('rechner-zu','*')});
+</script>
+
+
+
+</body></html>
