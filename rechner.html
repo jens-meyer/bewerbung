@@ -136,9 +136,43 @@ body{font-family:'Poppins','Inter',system-ui,sans-serif;background:var(--pg);col
 .send{border-color:var(--tr)}.send label,.send-n{color:var(--m)}
 .send input[type=text],.send input[type=email],.send input[type=tel],.send textarea{background:var(--fd);border-color:var(--bd);color:#333}
 .send-h{font-weight:500}.send .tw-s{color:var(--t)}
-:root{--sf:#ffe9dc;--it:#fff;--tr:#ececec;--m:#6f5a4e;--bd:#ecc9b4;--gn:#166534}
-.cta-year{color:#333}.ir-value:not(.neutral){color:var(--gn)}.result-total,#ctaSum{color:#00963f;font-weight:600}
-.send{border-color:#f6d3bf}.send .tw-s a{color:var(--m)}
+:root{--it:#fff;--tr:#e6e6e6;--m:#6b6b6b;--hell:#7dffb0}
+/* Geldbild als Hintergrund von Kopf und Ergebnis; davor fallen einzelne Scheine (.regen, per Skript), darüber ein dunkler Verlauf für lesbare Schrift */
+.header-inner,.result-card{position:relative;overflow:hidden;isolation:isolate;background:#234a40}
+.header-inner>*,.result-card>*{position:relative;z-index:1}
+.regen{position:absolute!important;inset:0;z-index:0!important;overflow:hidden;container-type:size;pointer-events:none;background:#3f7768 url(geld.webp) center bottom/cover no-repeat}
+.header-inner .regen{background-position:50% 23%}
+.regen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,40,33,.82) 0,rgba(14,40,33,.7) 130px,rgba(18,46,39,0) 420px)}
+.header-inner .regen::after{background:linear-gradient(90deg,rgba(14,40,33,.9) 0%,rgba(14,40,33,.8) 62%,rgba(14,40,33,.1) 100%)}
+.schein{position:absolute;top:0;--l:calc(var(--p)*108cqw - 8cqw);left:var(--l);width:var(--g);height:var(--g);animation:fall var(--d) var(--v) linear infinite;will-change:transform}
+.schein i{display:block;width:100%;height:100%;background:url(scheine.webp) calc(var(--n)*100%/11) 0/1200% 100%;filter:var(--f,none);animation:taumeln var(--w) var(--v) ease-in-out infinite alternate}
+/* Scheine treiben im Fallen nach innen und verschwinden erst hinter dem Glasformular (--m: Abstand zum Kartenrand, --e: Ende über der Unterkante) */
+@keyframes fall{0%{transform:translate(0,-120%)}88%{opacity:1}100%{transform:translate(calc(var(--m) + var(--p)*(100cqw - 2*var(--m) - var(--g)) - var(--l)),calc(100cqh - var(--e)));opacity:0}}
+@keyframes fall-kopf{0%{transform:translateY(-120%)}100%{transform:translateY(calc(100cqh + 30px))}}
+.header-inner .schein{animation-name:fall-kopf}
+@keyframes taumeln{0%{transform:translateX(calc(var(--s)*-1)) rotate(var(--a)) rotateX(-35deg) rotateY(-30deg)}50%{transform:translateX(0) rotate(calc(var(--a) + 25deg)) rotateX(30deg) rotateY(10deg)}100%{transform:translateX(var(--s)) rotate(calc(var(--a) + 55deg)) rotateX(-20deg) rotateY(40deg)}}
+.regen.pause *{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.schein,.schein i{animation-play-state:paused}}
+.header-badge{background:#fff}
+.header h1{color:#fff}.header h1 .hl{color:#ff5d00}
+.header-gallup,.header-gallup2,.header-tagline{color:#e3efea}
+.result-card{padding-bottom:215px}
+.result-title{color:#fff}.result-total{color:var(--hell);font-weight:600;white-space:nowrap}
+.ir-value{color:#333}
+/* Kacheln und Formular als Glas: der Geldregen scheint unscharf durch */
+.result-item,.cta-block{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.02)),rgba(12,40,33,.64);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 24px rgba(0,25,18,.22)}
+.result-item-label,.result-item-pct{color:#fff;font-size:12.5px;opacity:1}.result-item-value{color:#fff}.result-item-bar-wrap{background:rgba(255,255,255,.3);height:4px}
+.cta-block[hidden]{display:none}
+.cta-block{border-radius:16px;padding:24px 26px 28px;text-align:left;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,0)),rgba(12,40,33,.74)}
+.send{margin:0;padding:0;border:0}.send-h{color:#fff;font-size:21px}.send label,.send-n,.send-s,.send .tw-s,.send .tw-s a{color:#fff}
+.send input[type=text],.send input[type=email],.send input[type=tel],.send textarea{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.6);color:#fff}
+.send :focus-visible{outline-color:#fff}
+.send .tw a,.send .tw{color:#333}
+/* Linsenglanz: Lichtkante rundum, gewölbter Reflex oben, Gegenlicht unten */
+.result-item,.cta-block{position:relative;border-color:rgba(255,255,255,.22);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 1.5px 0 1px rgba(255,255,255,.22),inset -1.5px 0 1px rgba(255,255,255,.14),inset 0 -1.5px 1px rgba(255,255,255,.3),inset 0 -16px 22px -16px rgba(255,255,255,.35),0 10px 26px rgba(0,25,18,.3)}
+.result-item::before,.cta-block::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(150% 100% at 50% -62%,rgba(255,255,255,.34) 0,rgba(255,255,255,.12) 62%,transparent 63%),radial-gradient(60% 70% at 100% 100%,rgba(255,255,255,.12),transparent)}
+.cta-block::before{background:radial-gradient(140% 150px at 50% -40px,rgba(255,255,255,.26) 0,rgba(255,255,255,.09) 62%,transparent 63%),radial-gradient(50% 30% at 100% 100%,rgba(255,255,255,.1),transparent)}
+@media(max-width:500px){.result-card{padding:28px 16px 90px}.header-inner .regen::after{background:rgba(14,40,33,.86)}.cta-block{padding:22px 18px}}
 input,textarea,button{font-family:inherit}
 </style>
 </head>
@@ -492,8 +526,6 @@ input,textarea,button{font-family:inherit}
     </div>
 
     <div class="cta-block">
-      <div class="cta-line1"><span id="ctaSum">216.854&nbsp;€</span> Einsparpotenzial.</div>
-      <div class="cta-year">Jedes Jahr.</div>
       <form class="send" id="send" novalidate>
         <div class="send-h">Benötigen Sie Hilfe bei der Umsetzung?</div>
         <div class="send-g">
@@ -805,7 +837,7 @@ function ansichtLink(){
     if(i.endsWith('S')){const n=i.slice(0,-1)+'N';document.getElementById(n).value=x;syncP(n,i)}
     else{e.value=numFmtIds.includes(i)?fmtNum(x):x;syncN(i,i+'S')}});
   calc();
-  document.getElementById('send').hidden=true;            // Ansicht einer Einsendung: kein Formular
+  document.querySelector('.cta-block').hidden=true;document.getElementById('send').hidden=true;            // Ansicht einer Einsendung: kein Formular
   document.querySelector('.header-tagline').textContent='Ansicht einer Einsendung';
 })();
 
@@ -844,6 +876,23 @@ function ansichtLink(){
   f.addEventListener('input',()=>{if(!busy){bt.disabled=false;st.textContent=''}});
 })();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&parent!==window)parent.postMessage('rechner-zu','*')});
+
+// Geldregen: Scheine aus dem Bild fallen hinter Kopf und Ergebnis; steht still, wenn der Bereich nicht zu sehen ist
+(function(){
+  const z=(a,b)=>a+Math.random()*(b-a), klein=innerWidth<=500;
+  const io=window.IntersectionObserver&&new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('pause',!e.isIntersecting)));
+  [['.header-inner',klein?6:9,8,13,0],['.result-card',klein?16:24,klein?18:13,klein?28:21,klein?90:215]].forEach(([wo,anz,min,max,ende])=>{
+    const r=document.createElement('div'); r.className='regen'; r.setAttribute('aria-hidden','true');
+    for(let i=0;i<anz;i++){
+      const t=Math.random(), d=max-(max-min)*t, e=document.createElement('span'); e.className='schein';   // t: Nähe, vorne größer und schneller
+      const g=(klein?44:56)+t*(klein?34:58), w={'--p':(i+Math.random())/anz,'--m':(klein?66:92)+'px','--g':g+'px','--d':d+'s','--v':-Math.random()*d+'s','--w':z(2.6,4.6)+'s','--s':z(12,42)+'px','--a':z(-90,90)+'deg','--n':i%12,'--e':ende+g+z(30,110)+'px'};
+      if(t<.3)w['--f']='blur(1.2px) brightness(.8)';
+      for(const k in w)e.style.setProperty(k,w[k]);
+      e.appendChild(document.createElement('i')); r.appendChild(e);
+    }
+    document.querySelector(wo).prepend(r); if(io)io.observe(r);
+  });
+})();
 </script>
 
 
