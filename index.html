@@ -1982,9 +1982,8 @@ let last=0; (function frame(now){requestAnimationFrame(frame);const dt=Math.min(
 <style>
 .calcbtn{position:relative;display:inline-flex;margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .calcbtn::after{content:"";position:absolute;inset:-12px}   /* größere Trefferfläche */
-.calcbtn .ic{width:28px;height:28px;margin:-6px -6px -6px -3px;stroke-width:1.029;transform:rotate(12deg);animation:calcvib 6s 2s infinite}   /* ragt oben und unten aus der Pille, die Pille bleibt so hoch wie die anderen; Linie 1.8*16/28 = gleich stark wie bei den 16-px-Icons */
-.calcbtn:hover .ic,.calcbtn:focus-visible .ic{stroke:var(--ink);animation:none}
-@keyframes calcvib{0%,8%,100%{transform:rotate(12deg)}1%,5%{transform:rotate(7deg)}3%,7%{transform:rotate(16deg)}}   /* alle 6 s knapp eine halbe Sekunde */
+.calcbtn .ic{width:28px;height:28px;margin:-6px -6px -6px -3px;stroke-width:1.029;transform:rotate(12deg);animation:calcvib 3s 1.5s infinite}   /* ragt oben und unten aus der Pille, die Pille bleibt so hoch wie die anderen; Linie 1.8*16/28 = gleich stark wie bei den 16-px-Icons */
+@keyframes calcvib{0%,16%,100%{transform:rotate(12deg)}2%,10%{transform:rotate(6deg)}6%,14%{transform:rotate(16.8deg)}}   /* alle 3 s knapp eine halbe Sekunde */
 @media(max-width:860px){.calcbtn{align-self:flex-start}}   /* zweizeilige Pille: ragt oben heraus */
 @media(prefers-reduced-motion:reduce){.calcbtn .ic{animation:none}}
 .calcbtn:focus-visible{outline:2px solid #ff5d00;outline-offset:3px;border-radius:3px}
@@ -1998,13 +1997,13 @@ let last=0; (function frame(now){requestAnimationFrame(frame);const dt=Math.min(
 <script>
 /* Potenzialrechner als Popup; rechner.html wird erst beim ersten Öffnen geladen (?t= umgeht den Browser-Cache), Eingaben bleiben beim Schließen erhalten */
 (function(){
-  var d=document.getElementById('calc'),b=document.getElementById('calcBtn'),f=d.querySelector('iframe'),root=document.documentElement,ov='';
-  b.addEventListener('click',function(e){e.stopPropagation();if(!f.src)f.src=f.dataset.src+'?t='+Date.now();ov=root.style.overflow;root.style.overflow='hidden';d.showModal()});
+  var maus=false,d=document.getElementById('calc'),b=document.getElementById('calcBtn'),f=d.querySelector('iframe'),root=document.documentElement,ov='';
+  b.addEventListener('click',function(e){e.stopPropagation();maus=e.detail>0;if(!f.src)f.src=f.dataset.src+'?t='+Date.now();ov=root.style.overflow;root.style.overflow='hidden';d.showModal()});
   d.querySelector('.calc-x').addEventListener('click',function(){d.close()});
   d.addEventListener('click',function(e){e.stopPropagation();if(e.target===d)d.close()});
   addEventListener('keydown',function(e){if(d.open&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();d.close()}},true);   /* Esc schließt nur den Rechner, nicht die Karte darunter */
   addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data==='rechner-zu')d.close()});
-  d.addEventListener('close',function(){root.style.overflow=ov});
+  d.addEventListener('close',function(){root.style.overflow=ov;if(maus)setTimeout(function(){b.blur()},0)});   /* per Maus/Finger geöffnet: kein Fokusrahmen am Icon nach dem Schließen */
 })();
 </script>
 </body>
