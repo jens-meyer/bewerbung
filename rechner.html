@@ -172,7 +172,15 @@ body{font-family:'Poppins','Inter',system-ui,sans-serif;background:var(--pg);col
 .result-card>.fuss{position:absolute;left:34px;right:34px;bottom:14px;text-align:center}
 .fuss .disclaimer,.fuss .credit{margin:0;padding:0;border:0;color:#2b5347;font-weight:300;font-size:12px;line-height:1.5}.fuss .credit{margin-top:4px}
 .container{padding-bottom:22px}
-@media(max-width:500px){.result-card>.fuss{left:16px;right:16px}.result-card{padding:28px 16px 138px}.header-inner .regen::after{background:rgba(14,40,33,.86)}.cta-block{padding:22px 18px}}
+/* Summe optisch mittig zwischen Kartenrand und Kacheln */
+.result-card .result-total{margin-bottom:30px}
+/* Regler: 24 px ergeben bei 100, 125 und 150 % Skalierung ganze Pixel, alle Knöpfe werden gleich groß gezeichnet; gleich breite Felder = gleich lange Leisten */
+.slider-wrap input[type="range"]::-webkit-slider-thumb{box-sizing:border-box;width:24px;height:24px}
+.slider-wrap input[type="range"]::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px}
+.slider-wrap input[type="range"]{min-width:0}
+.slider-wrap input[type="number"],.slider-wrap input[type="text"]{box-sizing:border-box;flex:0 0 118px;width:118px;max-width:none!important}
+.slider-wrap input.pct-field{flex-basis:97px;width:97px!important}   /* schmaler wegen %-Zeichen dahinter */
+@media(max-width:500px){.result-card .result-total{margin-bottom:26px}.slider-wrap{gap:12px}.slider-wrap input[type="number"],.slider-wrap input[type="text"]{flex-basis:98px;width:98px;padding-left:10px;padding-right:8px}.slider-wrap input.pct-field{flex-basis:77px;width:77px!important}.result-card>.fuss{left:16px;right:16px}.result-card{padding:28px 16px 138px}.header-inner .regen::after{background:rgba(14,40,33,.86)}.cta-block{padding:22px 18px}}
 input,textarea,button{font-family:inherit}
 </style>
 </head>
@@ -191,7 +199,7 @@ input,textarea,button{font-family:inherit}
 <div class="container">
 
   <!-- ─── STAMMDATEN ─── -->
-  <div class="section-label">Grundlage</div>
+  <div class="section-label">01 · Grundlage</div>
   <div class="card">
     <div class="card-title">Stammdaten Ihres Unternehmens</div>
     <div class="card-desc">Berechnungsgrundlage – alle Hebelwerte skalieren darauf.</div>
@@ -241,7 +249,7 @@ input,textarea,button{font-family:inherit}
   </div>
 
   <!-- ─── LEISTUNG ─── -->
-  <div class="section-label">Schritt 1 · Das Kernproblem</div>
+  <div class="section-label">02 · Das Kernproblem</div>
   <div class="card">
     <div class="card-title">Durchschnittliche Leistungsbereitschaft</div>
     <div class="field">
@@ -260,7 +268,7 @@ input,textarea,button{font-family:inherit}
   </div>
 
   <!-- ─── FEHLZEITEN ─── -->
-  <div class="section-label">Schritt 2 · Motivationsbedingte Fehlzeiten</div>
+  <div class="section-label">03 · Motivationsbedingte Fehlzeiten</div>
   <div class="card">
     <div class="card-title">Krank oder Lustlos?</div>
     <div class="card-desc">
@@ -288,7 +296,7 @@ input,textarea,button{font-family:inherit}
   </div>
 
   <!-- ─── ÜBERSTUNDEN ─── -->
-  <div class="section-label">Schritt 3 · Überstunden</div>
+  <div class="section-label">04 · Überstunden</div>
   <div class="card">
     <div class="card-title">Vermeidbare Überstunden</div>
     <div class="card-desc">
@@ -324,7 +332,7 @@ input,textarea,button{font-family:inherit}
   </div>
 
   <!-- ─── FLUKTUATION ─── -->
-  <div class="section-label">Schritt 4 · Fluktuation</div>
+  <div class="section-label">05 · Fluktuation</div>
   <div class="card">
     <div class="card-title">Fluktuation &amp; ihre Kosten</div>
     <div class="card-desc">
@@ -361,7 +369,7 @@ input,textarea,button{font-family:inherit}
   </div>
 
   <!-- ─── KOMPENSIERBARE STELLEN ─── -->
-  <div class="section-label">Schritt 5 · Struktur-Effizienz</div>
+  <div class="section-label">06 · Struktur-Effizienz</div>
   <div class="card">
     <div class="card-title">Kompensierbare Stellen bei genereller Leistungssteigerung</div>
     <div class="card-desc">
@@ -382,7 +390,7 @@ input,textarea,button{font-family:inherit}
   </div>
 
   <!-- ─── HIGH PERFORMER ─── -->
-  <div class="section-label">Schritt 6 · Performancedichte</div>
+  <div class="section-label">07 · Performancedichte</div>
   <div class="card">
     <div class="card-title">High-Performer-Dichte</div>
     <div class="card-desc">
@@ -410,7 +418,7 @@ input,textarea,button{font-family:inherit}
   </div>
 
   <!-- ─── HR AUTOMATISIERUNG ─── -->
-  <div class="section-label">Schritt 7 · Automatisierung</div>
+  <div class="section-label">08 · Automatisierung</div>
   <div class="card">
     <div class="card-title">Automatisierung HR &amp; Buchhaltung</div>
     <div class="card-desc">
@@ -441,7 +449,7 @@ input,textarea,button{font-family:inherit}
   </div>
 
   <!-- ─── KUNDENZUFRIEDENHEIT ─── -->
-  <div class="section-label">Schritt 8 · Kundenzufriedenheit &amp; Konsequenzen</div>
+  <div class="section-label">09 · Kundenzufriedenheit &amp; Konsequenzen</div>
   <div class="card">
     <div class="card-title">Kundenzufriedenheit &amp; Kundenverlustrisiko</div>
     <div class="card-desc">
@@ -464,7 +472,7 @@ input,textarea,button{font-family:inherit}
     <div class="field" style="margin-top:1rem;">
       <label class="field-label">Was kostet Sie ein verlorener Schlüsselkunde?</label>
       <div class="slider-wrap">
-        <input type="range" id="kundenInvS" min="0" max="500000" value="0" step="5000" oninput="syncN(&#39;kundenInvS&#39;,&#39;kundenInv&#39;);clearTimeout(window._kht);var _kh=document.getElementById(&#39;kundenHint&#39;);_kh.innerHTML=&#39;&lt;span class=\&#39;kdots\&#39;&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;/span&gt;&#39;;_kh.style.visibility=&#39;visible&#39;;window._kht=setTimeout(()=&gt;{var txt=&#39;Und jetzt?&#39;,i=0;_kh.innerHTML=&#39;&#39;;var t=setInterval(()=&gt;{_kh.innerHTML+=txt[i++];if(i&gt;=txt.length)clearInterval(t);},101);},1200);" style="background: linear-gradient(to right, rgb(218, 119, 86) 44%, rgb(232, 229, 223) 44%);">
+        <input type="range" id="kundenInvS" min="0" max="2000000" value="0" step="10000" oninput="syncN(&#39;kundenInvS&#39;,&#39;kundenInv&#39;);clearTimeout(window._kht);var _kh=document.getElementById(&#39;kundenHint&#39;);_kh.innerHTML=&#39;&lt;span class=\&#39;kdots\&#39;&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;/span&gt;&#39;;_kh.style.visibility=&#39;visible&#39;;window._kht=setTimeout(()=&gt;{var txt=&#39;Und jetzt?&#39;,i=0;_kh.innerHTML=&#39;&#39;;var t=setInterval(()=&gt;{_kh.innerHTML+=txt[i++];if(i&gt;=txt.length)clearInterval(t);},101);},1200);" style="background: linear-gradient(to right, rgb(218, 119, 86) 44%, rgb(232, 229, 223) 44%);">
         <input type="text" id="kundenInv" value="" inputmode="numeric" oninput="syncN(&#39;kundenInv&#39;,&#39;kundenInvS&#39;);clearTimeout(window._kht);var _kh=document.getElementById(&#39;kundenHint&#39;);_kh.innerHTML=&#39;&lt;span class=\&#39;kdots\&#39;&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;span&gt;·&lt;/span&gt;&lt;/span&gt;&#39;;_kh.style.visibility=&#39;visible&#39;;window._kht=setTimeout(()=&gt;{var txt=&#39;Und jetzt?&#39;,i=0;_kh.innerHTML=&#39;&#39;;var t=setInterval(()=&gt;{_kh.innerHTML+=txt[i++];if(i&gt;=txt.length)clearInterval(t);},90);},1200);" style="max-width:110px">
       </div>
       <div class="hint" id="kundenHint" style="visibility: visible; margin-top: 0.6rem; min-height: 1.3rem; white-space: nowrap;">Und jetzt?</div>

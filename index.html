@@ -1982,8 +1982,8 @@ let last=0; (function frame(now){requestAnimationFrame(frame);const dt=Math.min(
 <style>
 .calcbtn{position:relative;display:inline-flex;margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .calcbtn::after{content:"";position:absolute;inset:-12px}   /* größere Trefferfläche */
-.calcbtn .ic{width:28px;height:28px;margin:-6px -6px -6px -3px;stroke-width:1.029;transform:rotate(12deg);animation:calcvib 3s 1.5s infinite}   /* ragt oben und unten aus der Pille, die Pille bleibt so hoch wie die anderen; Linie 1.8*16/28 = gleich stark wie bei den 16-px-Icons */
-@keyframes calcvib{0%,16%,100%{transform:rotate(12deg)}2%,10%{transform:rotate(6deg)}6%,14%{transform:rotate(16.8deg)}}   /* alle 3 s knapp eine halbe Sekunde */
+.calcbtn .ic{width:28px;height:28px;margin:-6px -6px -6px -3px;stroke-width:1.029;transform:rotate(12deg);animation:calcvib .48s ease-in-out infinite}   /* ragt oben und unten aus der Pille, die Pille bleibt so hoch wie die anderen; Linie 1.8*16/28 = gleich stark wie bei den 16-px-Icons */
+@keyframes calcvib{0%,100%{transform:rotate(12deg)}12%,62%{transform:rotate(6deg)}38%,88%{transform:rotate(16.8deg)}}   /* vibriert dauerhaft */
 @media(max-width:860px){.calcbtn{align-self:flex-start}}   /* zweizeilige Pille: ragt oben heraus */
 @media(prefers-reduced-motion:reduce){.calcbtn .ic{animation:none}}
 .calcbtn:focus-visible{outline:2px solid #ff5d00;outline-offset:3px;border-radius:3px}
