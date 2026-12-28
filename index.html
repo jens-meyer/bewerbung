@@ -1979,7 +1979,7 @@ let last=0; (function frame(now){requestAnimationFrame(frame);const dt=Math.min(
 <style>
 .calcbtn{position:relative;display:inline-flex;margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .calcbtn::after{content:"";position:absolute;inset:-12px}   /* größere Trefferfläche */
-.calcbtn .ic{width:34px;height:34px;margin:-9px -8px -9px -5px;stroke-width:.847;transform:rotate(12deg);animation:calcvib 6s 2s infinite}   /* ragt oben und unten aus der Pille, die Pille bleibt so hoch wie die anderen; Linie 1.8*16/34 = gleich stark wie bei den 16-px-Icons */
+.calcbtn .ic{width:28px;height:28px;margin:-6px -6px -6px -3px;stroke-width:1.029;transform:rotate(12deg);animation:calcvib 6s 2s infinite}   /* ragt oben und unten aus der Pille, die Pille bleibt so hoch wie die anderen; Linie 1.8*16/28 = gleich stark wie bei den 16-px-Icons */
 .calcbtn:hover .ic,.calcbtn:focus-visible .ic{stroke:var(--ink);animation:none}
 @keyframes calcvib{0%,8%,100%{transform:rotate(12deg)}1%,5%{transform:rotate(7deg)}3%,7%{transform:rotate(16deg)}}   /* alle 6 s knapp eine halbe Sekunde */
 @media(max-width:860px){.calcbtn{align-self:flex-start}}   /* zweizeilige Pille: ragt oben heraus */
